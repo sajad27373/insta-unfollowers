@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كاشف اللي ما متابعينك على إنستكرام</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+    .dev-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .dev-left { display: flex; align-items: center; gap: 12px; }
+    .avatar-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #3b82f6;
+      background: #1d4ed8;
+      flex-shrink: 0;
+    }
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+    .dev-role { font-size: 12px; color: #94a3b8; }
+    .dev-name { font-size: 16px; font-weight: 700; color: #f8fafc; }
+    .dev-ig {
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border: 1px solid #3b82f6;
+      border-radius: 999px;
+      direction: ltr;
+    }
+
+    h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
+    .subtitle { margin: 0 0 18px; font-size: 14px; color: #94a3b8; text-align: center; }
+
+    .guide {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .guide summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #60a5fa;
+      list-style: none;
+    }
+    .guide ol { margin: 10px 0 0; padding-right: 18px; }
+    .guide li { margin-bottom: 6px; }
+
+    .upload-box {
+      border: 2px dashed #475569;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 14px;
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+    button, label.btn {
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      padding: 11px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    button.secondary, label.btn.secondary { background: #334155; }
+    button.done { background: #16a34a; padding: 8px 12px; font-size: 13px; }
+    input[type="file"] { display: none; }
+
+    .file-status { font-size: 13px; color: #94a3b8; margin-top: 10px; }
+    .file-status.ok { color: #4ade80; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    .stat-card {
+      background: #0f172a;
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    .stat-num { font-size: 20px; font-weight: 700; color: #f8fafc; }
+    .stat-label { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    input[type="search"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .list { max-height: 55vh; overflow-y: auto; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #334155;
+    }
+    .username { font-weight: 600; font-size: 15px; direction: ltr; text-align: left; }
+    .actions { display: flex; gap: 8px; }
+    a.open-btn {
+      color: #93c5fd;
+      text-decoration: none;
+      padding: 8px 11px;
+      border: 1px solid #3b82f6;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .empty { text-align: center; color: #64748b; padding: 24px 10px; font-size: 14px; }
+    .footer {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+      border-top: 1px solid #334155;
+      padding-top: 12px;
+    }
+    .footer a { color: #93c5fd; text-decoration: none; }
+    .footer .privacy { color: #64748b; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="dev-card">
+      <div class="dev-left">
+        <div class="avatar-wrap">
+          <!-- ضع ملف صورتك باسم avatar.jpg بجانب index.html على GitHub أو استبدل src ببيانات Base64 للصورة -->
+          <img id="devAvatar" src="avatar.jpg" alt="سجاد مشتاق" />
+        </div>
+        <div>
+          <div class="dev-role">برمجة وإعداد</div>
+          <div class="dev-name">سجاد مشتاق</div>
+        </div>
+      </div>
+      <a class="dev-ig" href="https://www.instagram.com/9i9v/" target="_blank" rel="noopener">@9i9v</a>
+    </div>
+
+    <h1>كاشف اللي ما متابعينك</h1>
+    <p class="subtitle">بدون باسورد • يعمل مباشرة على جهازك • يدعم HTML و JSON</p>
+
+    <details class="guide">
+      <summary>شلون أجيب ملفات المتابعين من إنستكرام؟ (اضغط للشرح)</summary>
+      <ol>
+        <li>ادخل إنستكرام ← <b>الإعدادات والنشاط</b> ← <b>مركز الحسابات</b>.</li>
+        <li>اختر <b>معلوماتك وأذوناتك</b> ← <b>تنزيل معلوماتك</b>.</li>
+        <li>اختر <b>بعض معلوماتك</b> ← فعّل خيار <b>المتابعون وقائمة من تتابعهم</b> فقط.</li>
+        <li>فك الضغط عن الملف اللي يوصلك، وادخل على مجلد <b>connections → followers_and_following</b>.</li>
+        <li>اختر ملفات <b>following</b> و <b>followers_1</b> بالأسفل.</li>
+      </ol>
+    </details>
+
+    <div class="upload-box">
+      <div style="font-size: 14px; margin-bottom: 6px;">اختر ملفات المتابَعين والمتابعين</div>
+      <div class="btn-row">
+        <label class="btn">
+          اختيار ملفات following و followers معاً
+          <input id="allFiles" type="file" accept=".html,.htm,.json" multiple />
+        </label>
+      </div>
+      <div class="btn-row">
+        <label class="btn secondary">
+          ملف following فقط
+          <input id="followingInput" type="file" accept=".html,.htm,.json" />
+        </label>
+        <label class="btn secondary">
+          ملف followers فقط
+          <input id="followersInput" type="file" accept=".html,.htm,.json" multiple />
+        </label>
+      </div>
+      <div id="status" class="file-status">لم يتم اختيار ملفات بعد</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-num" id="followingCount">0</div>
+        <div class="stat-label">أتابعهم</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="followersCount">0</div>
+        <div class="stat-label">يتابعوني</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="diffCount">0</div>
+        <div class="stat-label">ما متابعيني</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="ابحث باسم الحساب..." />
+      <button class="secondary" id="resetDone">تصفير «تم الإلغاء»</button>
+    </div>
+
+    <div id="list" class="list">
+      <div class="empty">ارفع ملفات المتابعين حتى تظهر لك القائمة هنا</div>
+    </div>
+
+    <div class="footer">
+      <div>برمجة وإعداد: <b>سجاد مشتاق</b> • <a href="https://www.instagram.com/9i9v/" target="_blank" rel="noopener">@9i9v</a></div>
+      <div class="privacy">
+        كل العمليات تتم داخل متصفحك فقط، ولا يتم إرسال أو حفظ أي بيانات على أي سيرفر.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ig_unfollowed_done_v2";
+    let followingSet = new Set();
+    let followersSet = new Set();
+    let doneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+    function extractFromText(text, fileName) {
+      const users = new Set();
+      if (fileName.toLowerCase().endsWith(".json")) {
+        try {
+          const data = JSON.parse(text);
+          const list = Array.isArray(data) ? data : (data.relationships_following || []);
+          list.forEach(item => {
+            const s = item.string_list_data && item.string_list_data[0];
+            if (s && s.value) users.add(s.value.toLowerCase());
+            else if (item.title) users.add(item.title.toLowerCase());
+          });
+        } catch (e) {}
+      } else {
+        const doc = new DOMParser().parseFromString(text, "text/html");
+        doc.querySelectorAll("a[href]").forEach(a => {
+          const href = a.getAttribute("href") || "";
+          const m = href.match(/instagram\.com\/(?:_u\/)?([A-Za-z0-9._]+)/i);
+          if (m && m[1]) {
+            const u = m[1].toLowerCase();
+            if (!["accounts", "explore", "reels", "p", "stories"].includes(u)) users.add(u);
+          }
+        });
+      }
+      return users;
+    }
+
+    function updateStatus() {
+      const st = document.getElementById("status");
+      if (followingSet.size > 0 && followersSet.size > 0) {
+        st.textContent = "تمت قراءة الملفات بنجاح ✓";
+        st.className = "file-status ok";
+      } else if (followingSet.size > 0) {
+        st.textContent = "تم تحميل following ✓ — بقي اختيار ملف followers_1";
+        st.className = "file-status";
+      } else if (followersSet.size > 0) {
+        st.textContent = "تم تحميل followers ✓ — بقي اختيار ملف following";
+        st.className = "file-status";
+      }
+    }
+
+    function render() {
+      document.getElementById("followingCount").textContent = followingSet.size;
+      document.getElementById("followersCount").textContent = followersSet.size;
+
+      const list = document.getElementById("list");
+      if (followingSet.size === 0 || followersSet.size === 0) {
+        document.getElementById("diffCount").textContent = 0;
+        list.innerHTML = '<div class="empty">ارفع ملفَي following و followers حتى تظهر النتيجة</div>';
+        return;
+      }
+
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const missing = [...followingSet]
+        .filter(u => !followersSet.has(u))
+        .filter(u => !q || u.includes(q))
+        .sort();
+
+      const remaining = missing.filter(u => !doneSet.has(u));
+      document.getElementById("diffCount").textContent = remaining.length;
+
+      if (remaining.length === 0) {
+        list.innerHTML = '<div class="empty">لا توجد حسابات مطابقة أو تم إلغاء الجميع ✓</div>';
+        return;
+      }
+
+      list.innerHTML = "";
+      missing.forEach(u => {
+        if (doneSet.has(u)) return;
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <span class="username">@${u}</span>
+          <div class="actions">
+            <a class="open-btn" href="https://www.instagram.com/${u}/" target="_blank" rel="noopener">فتح الحساب</a>
+            <button class="done">تم الإلغاء</button>
+          </div>
+        `;
+        div.querySelector("button").onclick = () => {
+          doneSet.add(u);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
+          render();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById("allFiles").addEventListener("change", async e => {
+      for (const f of e.target.files) {
+        const name = f.name.toLowerCase();
+        const users = extractFromText(await f.text(), name);
+        if (name.includes("following")) {
+          followingSet = users;
+        } else if (name.includes("follower")) {
+          users.forEach(u => followersSet.add(u));
+        }
+      }
+      updateStatus();
+      render();
+    });
+
+    document.getElementById("followingInput").addEventListener("change", async e => {
+      followingSet = new Set();
+      for (const f of e.target.files) {
+        extractFromText(await f.text(), f.name).forEach(u => followingSet.add(u));
+      }
+      updateStatus();
+      render();
+    });
+
+    document.getElementById("followersInput").addEventListener("change", async e => {
+      followersSet = new Set();
+      for (const f of e.target.files) {
+        extractFromText(await f.text(), f.name).forEach(u => followersSet.add(u));
+      }
+      updateStatus();
+      render();
+    });
+
+    document.getElementById("search").addEventListener("input", render);
+    document.getElementById("resetDone").addEventListener("click", () => {
+      doneSet.clear();
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    });
+  </script>
+</body>
+</html>
